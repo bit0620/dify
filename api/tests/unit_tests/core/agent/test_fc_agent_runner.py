@@ -232,61 +232,7 @@ def runner(mocker: MockerFixture, sqlite_engine: Engine) -> Iterator[FunctionCal
         runner.session.close()
 
 
-# ==============================
-# Tool Call Checks
-# ==============================
-
-
-class TestToolCallChecks:
-    @pytest.mark.parametrize("has_tools", [False, True])
-    def test_check_tool_calls(self, real_runner: FunctionCallAgentRunner, has_tools: bool) -> None:
-        chunk = LLMResultChunk(
-            model="m",
-            delta=LLMResultChunkDelta(
-                index=0, message=AssistantPromptMessage(tool_calls=[_tool_call("1", "tool", "{}")] if has_tools else [])
-            ),
-        )
-        assert real_runner.check_tool_calls(chunk) is has_tools
-
-    @pytest.mark.parametrize("has_tools", [False, True])
-    def test_check_blocking_tool_calls(self, real_runner: FunctionCallAgentRunner, has_tools: bool) -> None:
-        result = LLMResult(
-            model="m",
-            prompt_messages=[],
-            usage=LLMUsage.empty_usage(),
-            message=AssistantPromptMessage(tool_calls=[_tool_call("1", "tool", "{}")] if has_tools else []),
-        )
-        assert real_runner.check_blocking_tool_calls(result) is has_tools
-
-
-# ==============================
-# Extract Tool Calls
-# ==============================
-
-
 class TestExtractToolCalls:
-    def test_extract_tool_calls_with_valid_json(self, real_runner: FunctionCallAgentRunner) -> None:
-        chunk = LLMResultChunk(
-            model="m",
-            delta=LLMResultChunkDelta(
-                index=0, message=AssistantPromptMessage(tool_calls=[_tool_call("1", "tool", json.dumps({"a": 1}))])
-            ),
-        )
-        calls = real_runner.extract_tool_calls(chunk)
-
-        assert calls == [("1", "tool", {"a": 1})]
-
-    def test_extract_tool_calls_empty_arguments(self, real_runner: FunctionCallAgentRunner) -> None:
-        chunk = LLMResultChunk(
-            model="m",
-            delta=LLMResultChunkDelta(
-                index=0, message=AssistantPromptMessage(tool_calls=[_tool_call("1", "tool", "")])
-            ),
-        )
-        calls = real_runner.extract_tool_calls(chunk)
-
-        assert calls == [("1", "tool", {})]
-
     def test_extract_blocking_tool_calls(self, real_runner: FunctionCallAgentRunner) -> None:
         result = LLMResult(
             model="m",
